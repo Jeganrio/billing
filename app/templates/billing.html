@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+
+{% block title %}Billing Page{% endblock %}
+
+{% block content %}
+
+<h1>Billing Page</h1>
+
+{% if error %}
+<div style="color: red; font-weight: bold; margin: 15px 0; padding: 12px; background: #ffebee; border: 1px solid #ef9a9a; border-radius: 4px;">
+    Error: {{ error }}
+</div>
+{% endif %}
+
+<form method="post" action="/generate_bill" id="billForm">
+
+    <div style="margin-bottom: 25px;">
+        <strong>Customer Email:</strong><br>
+        <input type="email" name="customer_email" required placeholder="jegannrio927@gmail.com" style="width: 320px; padding: 8px; margin-top: 6px;">
+    </div>
+
+    <h2>Bill section</h2>
+
+    <button type="button" onclick="addItem()" style="padding: 10px 20px; background: #4CAF50; color: white; border: none; border-radius: 4px; cursor: pointer; margin-bottom: 15px;">
+        Add New
+    </button>
+
+    <div id="items" style="margin-bottom: 30px;">
+        <!-- Initial row – direct child, no extra nesting -->
+        <div class="item" style="margin-bottom: 15px; padding: 12px; border: 1px solid #ccc; background: #f9f9f9; border-radius: 4px;">
+            <strong>Product ID:</strong> 
+            <input type="text" name="product_id[]" required placeholder="P001" style="width: 140px; padding: 8px; margin: 0 15px;">
+            <strong>Quantity:</strong> 
+            <input type="number" name="quantity[]" min="1" required value="1" style="width: 90px; padding: 8px;">
+        </div>
+    </div>
+
+    <hr style="margin: 30px 0; border: 1px solid #aaa;">
+
+    <h2>Denominations available in shop</h2>
+
+    <table style="border-collapse: collapse; width: 340px; margin-bottom: 25px;">
+        <thead>
+            <tr style="background: #e0e0e0;">
+                <th style="padding: 10px; border: 1px solid #ccc;">Note</th>
+                <th style="padding: 10px; border: 1px solid #ccc;">Count</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr><td style="padding: 8px; border: 1px solid #ccc;">500</td><td style="padding: 8px; border: 1px solid #ccc;"><input type="number" name="count_500" min="0" value="0" style="width: 100%; padding: 6px;"></td></tr>
+            <tr><td style="padding: 8px; border: 1px solid #ccc;">100</td><td style="padding: 8px; border: 1px solid #ccc;"><input type="number" name="count_100" min="0" value="0" style="width: 100%; padding: 6px;"></td></tr>
+            <tr><td style="padding: 8px; border: 1px solid #ccc;">50</td><td style="padding: 8px; border: 1px solid #ccc;"><input type="number" name="count_50" min="0" value="0" style="width: 100%; padding: 6px;"></td></tr>
+            <tr><td style="padding: 8px; border: 1px solid #ccc;">20</td><td style="padding: 8px; border: 1px solid #ccc;"><input type="number" name="count_20" min="0" value="0" style="width: 100%; padding: 6px;"></td></tr>
+            <tr><td style="padding: 8px; border: 1px solid #ccc;">10</td><td style="padding: 8px; border: 1px solid #ccc;"><input type="number" name="count_10" min="0" value="0" style="width: 100%; padding: 6px;"></td></tr>
+            <tr><td style="padding: 8px; border: 1px solid #ccc;">5</td><td style="padding: 8px; border: 1px solid #ccc;"><input type="number" name="count_5" min="0" value="0" style="width: 100%; padding: 6px;"></td></tr>
+            <tr><td style="padding: 8px; border: 1px solid #ccc;">2</td><td style="padding: 8px; border: 1px solid #ccc;"><input type="number" name="count_2" min="0" value="0" style="width: 100%; padding: 6px;"></td></tr>
+            <tr><td style="padding: 8px; border: 1px solid #ccc;">1</td><td style="padding: 8px; border: 1px solid #ccc;"><input type="number" name="count_1" min="0" value="0" style="width: 100%; padding: 6px;"></td></tr>
+        </tbody>
+    </table>
+
+    <div style="margin: 20px 0;">
+        <strong>Cash paid by customer:</strong><br>
+        <input type="number" name="paid_amount" step="0.01" required placeholder="e.g. 50000" style="width: 180px; padding: 8px;">
+    </div>
+
+    <button type="button" onclick="history.back()" style="padding: 12px 28px; background: #e74c3c; color: white; border: none; border-radius: 4px; cursor: pointer; margin-right: 15px;">
+        Cancel
+    </button>
+
+    <button type="submit" style="padding: 12px 28px; background: #27ae60; color: white; border: none; border-radius: 4px; cursor: pointer;">
+        Generate Bill
+    </button>
+
+</form>
+
+<script src="/static/js/billing.js"></script>
+
+<script>
+// Prevent submit if no product filled + show message on page
+document.getElementById("billForm").addEventListener("submit", function(e) {
+    const errorDiv = document.createElement("div");
+    errorDiv.style.color = "red";
+    errorDiv.style.fontWeight = "bold";
+    errorDiv.style.margin = "20px 0";
+    errorDiv.style.padding = "12px";
+    errorDiv.style.background = "#ffebee";
+    errorDiv.style.border = "1px solid #ef9a9a";
+    errorDiv.style.borderRadius = "4px";
+
+    const productIds = document.querySelectorAll('input[name="product_id[]"]');
+    let hasProduct = false;
+
+    productIds.forEach(input => {
+        if (input.value.trim() !== "") {
+            hasProduct = true;
+        }
+    });
+
+    if (!hasProduct) {
+        e.preventDefault();
+        errorDiv.textContent = "Please fill at least one Product ID before submitting";
+        document.querySelector("h1").after(errorDiv);
+        window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+});
+</script>
+
+{% endblock %}

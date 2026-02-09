@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+
+{% block title %}Bill #{{ bill.id }}{% endblock %}
+
+{% block content %}
+
+<h1>Bill #{{ bill.id }}</h1>
+
+<p><strong>Customer Email:</strong> {{ bill.customer_email }}</p>
+<p><strong>Date:</strong> {{ bill.timestamp.strftime('%Y-%m-%d %H:%M:%S') }}</p>
+
+<h2>Purchased Items</h2>
+<table>
+    <tr>
+        <th>Product ID</th>
+        <th>Unit Price</th>
+        <th>Qty</th>
+        <th>Purchase Price</th>
+        <th>Tax</th>
+        <th>Total incl. Tax</th>
+    </tr>
+    {% for item in bill.items %}
+    <tr>
+        <td>{{ item.product_id }}</td>
+        <td>{{ (item.purchase_price / item.quantity) | round(2) }}</td>
+        <td>{{ item.quantity }}</td>
+        <td>{{ item.purchase_price | round(2) }}</td>
+        <td>{{ item.tax | round(2) }}</td>
+        <td>{{ item.total | round(2) }}</td>
+    </tr>
+    {% endfor %}
+</table>
+
+<h2>Summary</h2>
+<p><strong>Total without Tax:</strong> {{ bill.total_without_tax | round(2) }}</p>
+<p><strong>Total with Tax:</strong> {{ bill.total_with_tax | round(2) }}</p>
+<p><strong>Rounded Total:</strong> {{ bill.rounded_total }}</p>
+<p><strong>Paid Amount:</strong> {{ bill.paid_amount }}</p>
+<p><strong>Balance (change) to customer:</strong> {{ bill.balance }}</p>
+
+<h2>Change Denomination</h2>
+<table>
+    <tr><th>Note</th><th>Count</th></tr>
+    {% for denom, count in bill.change_denominations.items() %}
+    <tr>
+        <td>{{ denom }}</td>
+        <td>{{ count }}</td>
+    </tr>
+    {% endfor %}
+</table>
+
+{% endblock %}

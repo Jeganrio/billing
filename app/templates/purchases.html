@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+
+{% block title %}Previous Purchases{% endblock %}
+
+{% block content %}
+
+<h1>Previous Purchases</h1>
+
+<form method="get">
+    <label>Email:
+        <input type="email" name="email" value="{{ email or '' }}" placeholder="customer@example.com">
+    </label>
+    <button type="submit">Search</button>
+</form>
+<br>
+
+{% if bills %}
+    <table>
+        <tr>
+            <th>Bill ID</th>
+            <th>Date</th>
+            <th>Total (incl. tax)</th>
+        </tr>
+        {% for bill in bills %}
+        <tr>
+            <td><a href="/bill/{{ bill.id }}">{{ bill.id }}</a></td>
+            <td>{{ bill.timestamp.strftime('%Y-%m-%d %H:%M') }}</td>
+            <td>{{ bill.total_with_tax | round(2) }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+{% else %}
+    <p>No purchases found for this email.</p>
+{% endif %}
+
+{% endblock %}
